@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ultimate Calculator Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0f172a;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background-color: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+    .header-title { font-size: 20px; font-weight: 700; color: #fff; }
+    .header-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .profile-btn {
+      background-color: #334155;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Nav Tabs */
+    .nav-bar {
+      background-color: #1e293b;
+      padding: 8px 12px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      flex-shrink: 0;
+      padding: 8px 16px;
+      border-radius: 20px;
+      background-color: #334155;
+      color: #94a3b8;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tab.active { background-color: #3b82f6; color: #ffffff; }
+
+    /* Body */
+    .body { flex: 1; padding: 18px; overflow-y: auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Home */
+    .welcome-banner { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .home-desc { font-size: 14px; color: #94a3b8; margin-bottom: 20px; line-height: 1.45; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .card {
+      background-color: #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      border-left: 4px solid #3b82f6;
+      cursor: pointer;
+    }
+    .card-icon { font-size: 28px; margin-bottom: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: #fff; }
+    .card-desc { font-size: 12px; color: #94a3b8; line-height: 1.35; }
+
+    /* Calculator Displays & Keypads */
+    .display-box {
+      background-color: #1e293b;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      text-align: right;
+      word-break: break-all;
+    }
+    .eq-text { font-size: 15px; color: #94a3b8; min-height: 20px; margin-bottom: 6px; }
+    .disp-text { font-size: 36px; font-weight: 700; color: #ffffff; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .key {
+      aspect-ratio: 1 / 1;
+      background-color: #1e293b;
+      border: none;
+      border-radius: 14px;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .key:active { opacity: 0.75; }
+    .key.op { background-color: #334155; color: #60a5fa; }
+    .key.clear { background-color: #7f1d1d; color: #fca5a5; }
+    .key.eq { background-color: #3b82f6; color: #ffffff; grid-column: span 2; aspect-ratio: auto; }
+
+    /* Scientific */
+    .mode-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; }
+    .mode-btn {
+      padding: 8px 22px;
+      background-color: #1e293b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active { background-color: #8b5cf6; }
+    .sci-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .sci-key {
+      padding: 15px 6px;
+      background-color: #1e293b;
+      border: none;
+      border-radius: 10px;
+      color: #c084fc;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sci-key:active { opacity: 0.75; }
+
+    /* Forms */
+    .sec-header { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+    .type-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .type-btn {
+      flex: 1;
+      padding: 10px;
+      background-color: #1e293b;
+      color: #94a3b8;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .type-btn.active { background-color: #3b82f6; color: #fff; }
+    .input-label { display: block; color: #cbd5e1; font-size: 14px; margin: 12px 0 6px; }
+    .input-field {
+      width: 100%;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: #ffffff;
+      font-size: 16px;
+      outline: none;
+    }
+    .calc-btn {
+      width: 100%;
+      background-color: #3b82f6;
+      color: #ffffff;
+      border: none;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 18px;
+      cursor: pointer;
+    }
+    .result-card {
+      background-color: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 18px;
+      border: 1px solid #334155;
+    }
+    .result-title { font-size: 16px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; }
+    .result-hl { font-size: 20px; font-weight: 700; color: #38bdf8; margin-bottom: 6px; }
+    .result-txt { font-size: 14px; color: #94a3b8; margin-bottom: 4px; }
+    .divider { height: 1px; background-color: #334155; margin: 10px 0; }
+
+    /* Land Chips */
+    .unit-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .unit-chip {
+      padding: 7px 12px;
+      background-color: #1e293b;
+      color: #94a3b8;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .unit-chip.active { background-color: #ec4899; color: #fff; font-weight: 700; }
+
+    /* Formulas */
+    .formula-card {
+      background-color: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .formula-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .formula-title { font-size: 16px; font-weight: 700; }
+    .formula-badge {
+      background-color: #334155;
+      color: #38bdf8;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .formula-eq { font-size: 14px; color: #a78bfa; margin-bottom: 10px; }
+    .input-sm {
+      width: 100%;
+      background-color: #334155;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .calc-btn-sm {
+      width: 100%;
+      background-color: #06b6d4;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Auth Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.78);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background-color: #1e293b;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+    }
+    .modal-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .modal-sub { font-size: 14px; color: #94a3b8; margin-bottom: 18px; }
+    .modal-input {
+      width: 100%;
+      background-color: #334155;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .primary-btn {
+      width: 100%;
+      background-color: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 14px;
+      margin-top: 14px;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+    }
+    .skip-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 14px;
+      margin-top: 10px;
+      padding: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-overlay open">
+    <div class="modal-box">
+      <div class="modal-title">🧮 Ultimate Calculator Hub</div>
+      <div id="authSubtitle" class="modal-sub">Welcome Back! Please login.</div>
+      <input id="authName" class="modal-input" type="text" placeholder="Full Name" style="display:none;" />
+      <input id="authEmail" class="modal-input" type="email" placeholder="Email Address" />
+      <input id="authPassword" class="modal-input" type="password" placeholder="Password" />
+      <button id="authSubmitBtn" class="primary-btn" onclick="submitAuth()">Login</button>
+      <button id="authToggleBtn" class="link-btn" onclick="toggleAuthMode()">Don't have an account? Sign Up</button>
+      <button class="skip-btn" onclick="skipAuth()">Continue as Guest</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-title">Calculator Hub Pro</div>
+      <div id="headerUser" class="header-sub">Hello, Guest</div>
+    </div>
+    <button class="profile-btn" onclick="openAuthModal()">Account</button>
+  </div>
+
+  <!-- Nav Tabs -->
+  <div class="nav-bar" id="navBar">
+    <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">🏠 Home</button>
+    <button class="nav-tab" data-tab="basic" onclick="switchTab('basic')">🔢 Basic</button>
+    <button class="nav-tab" data-tab="scientific" onclick="switchTab('scientific')">🔬 Scientific</button>
+    <button class="nav-tab" data-tab="interest" onclick="switchTab('interest')">📈 Interest</button>
+    <button class="nav-tab" data-tab="loan" onclick="switchTab('loan')">💸 Loan / EMI</button>
+    <button class="nav-tab" data-tab="land" onclick="switchTab('land')">📐 Land / Area</button>
+    <button class="nav-tab" data-tab="formulas" onclick="switchTab('formulas')">📚 Class 1-10 Math</button>
+  </div>
+
+  <!-- Content Body -->
+  <div class="body">
+    <!-- HOME -->
+    <div id="tab-home" class="section active">
+      <div class="welcome-banner">🚀 All-in-One Professional Calculator Suite</div>
+      <div class="home-desc">Explore our comprehensive suite of calculators designed for students, engineers, landowners, and financial planning.</div>
+      <div class="grid">
+        <div class="card" style="border-left-color:#3b82f6" onclick="switchTab('basic')">
+          <div class="card-icon">🔢</div>
+          <div class="card-title">Basic Calculator</div>
+          <div class="card-desc">Standard arithmetic calculations</div>
+        </div>
+        <div class="card" style="border-left-color:#8b5cf6" onclick="switchTab('scientific')">
+          <div class="card-icon">🔬</div>
+          <div class="card-title">BTech Scientific</div>
+          <div class="card-desc">Trig, Log, Exponentials &amp; Algebra</div>
+        </div>
+        <div class="card" style="border-left-color:#10b981" onclick="switchTab('interest')">
+          <div class="card-icon">📈</div>
+          <div class="card-title">Interest Calculator</div>
+          <div class="card-desc">Simple, Compound &amp; SIP Returns</div>
+        </div>
+        <div class="card" style="border-left-color:#f59e0b" onclick="switchTab('loan')">
+          <div class="card-icon">💸</div>
+          <div class="card-title">Loan &amp; EMI Calculator</div>
+          <div class="card-desc">Home, Car &amp; Personal Loans</div>
+        </div>
+        <div class="card" style="border-left-color:#ec4899" onclick="switchTab('land')">
+          <div class="card-icon">📐</div>
+          <div class="card-title">Land Measurement</div>
+          <div class="card-desc">SqFt, Acres, Bigha, Hectares &amp; more</div>
+        </div>
+        <div class="card" style="border-left-color:#06b6d4" onclick="switchTab('formulas')">
+          <div class="card-icon">📚</div>
+          <div class="card-title">Class 1-10 Math Formulas</div>
+          <div class="card-desc">Interactive formulas &amp; geometry solver</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BASIC -->
+    <div id="tab-basic" class="section">
+      <div class="display-box">
+        <div id="basicEq" class="eq-text"></div>
+        <div id="basicDisp" class="disp-text">0</div>
+      </div>
+      <div id="basicKeypad" class="keypad"></div>
+    </div>
+
+    <!-- SCIENTIFIC -->
+    <div id="tab-scientific" class="section">
+      <div class="display-box">
+        <div id="sciDisp" class="disp-text">0</div>
+      </div>
+      <div class="mode-row">
+        <button id="degBtn" class="mode-btn active" onclick="setAngleMode('DEG')">DEG</button>
+        <button id="radBtn" class="mode-btn" onclick="setAngleMode('RAD')">RAD</button>
+      </div>
+      <div id="sciKeypad" class="sci-keypad"></div>
+    </div>
+
+    <!-- INTEREST -->
+    <div id="tab-interest" class="section">
+      <div class="sec-header">Interest &amp; SIP Calculator</div>
+      <div class="type-row">
+        <button class="type-btn active" data-itype="simple" onclick="setIntType('simple')">SIMPLE</button>
+        <button class="type-btn" data-itype="compound" onclick="setIntType('compound')">COMPOUND</button>
+        <button class="type-btn" data-itype="sip" onclick="setIntType('sip')">SIP</button>
+      </div>
+      <label id="intPrincipalLabel" class="input-label">Principal Amount (₹)</label>
+      <input id="intPrincipal" class="input-field" type="number" value="100000" />
+      <label class="input-label">Annual Interest Rate (%)</label>
+      <input id="intRate" class="input-field" type="number" step="0.1" value="8.5" />
+      <label class="input-label">Time Period (Years)</label>
+      <input id="intTime" class="input-field" type="number" value="5" />
+      <button class="calc-btn" onclick="calculateInterest()">Calculate Returns</button>
+      <div id="intResult" class="result-card" style="display:none;"></div>
+    </div>
+
+    <!-- LOAN -->
+    <div id="tab-loan" class="section">
+      <div class="sec-header">Loan &amp; EMI Calculator</div>
+      <label class="input-label">Loan Amount (₹)</label>
+      <input id="loanAmount" class="input-field" type="number" value="500000" />
+      <label class="input-label">Interest Rate (% p.a.)</label>
+      <input id="loanRate" class="input-field" type="number" step="0.1" value="7.5" />
+      <label class="input-label">Loan Tenure (Years)</label>
+      <input id="loanTenure" class="input-field" type="number" value="20" />
+      <button class="calc-btn" onclick="calculateLoan()">Calculate EMI</button>
+      <div id="loanResult" class="result-card" style="display:none;"></div>
+    </div>
+
+    <!-- LAND -->
+    <div id="tab-land" class="section">
+      <div class="sec-header">Land &amp; Area Converter</div>
+      <label class="input-label">Enter Value</label>
+      <input id="landValue" class="input-field" type="number" value="1000" />
+      <label class="input-label">From Unit</label>
+      <div id="landFromRow" class="unit-row"></div>
+      <label class="input-label">To Target Unit</label>
+      <div id="landToRow" class="unit-row"></div>
+      <button class="calc-btn" onclick="calculateLand()">Convert Land Area</button>
+      <div id="landResult" class="result-card" style="display:none;"></div>
+    </div>
+
+    <!-- FORMULAS -->
+    <div id="tab-formulas" class="section">
+      <div class="sec-header">Class 1 to 10 Math Formulas &amp; Solver</div>
+      <div id="formulasList"></div>
+      <div id="formulaResult" class="result-card" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Auth ---
+    let authMode = 'login';
+    const savedUser = localStorage.getItem('calcHubUser');
+    if (savedUser) {
+      document.getElementById('headerUser').textContent = 'Hello, ' + savedUser;
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    function openAuthModal() {
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'login' ? 'signup' : 'login';
+      document.getElementById('authName').style.display = authMode === 'signup' ? 'block' : 'none';
+      document.getElementById('authSubtitle').textContent =
+        authMode === 'login' ? 'Welcome Back! Please login.' : 'Create your account to save calculations.';
+      document.getElementById('authSubmitBtn').textContent = authMode === 'login' ? 'Login' : 'Sign Up';
+      document.getElementById('authToggleBtn').textContent =
+        authMode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Login';
+    }
+
+    function submitAuth() {
+      const name = document.getElementById('authName').value.trim();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value.trim();
+      if (authMode === 'login') {
+        if (!email || !password) { alert('Please enter email and password'); return; }
+        const user = email.split('@')[0] || 'User';
+        setLoggedInUser(user);
+      } else {
+        if (!name || !email || !password) { alert('Please fill all fields'); return; }
+        setLoggedInUser(name);
+      }
+    }
+
+    function skipAuth() {
+      setLoggedInUser('Guest User');
+    }
+
+    function setLoggedInUser(user) {
+      localStorage.setItem('calcHubUser', user);
+      document.getElementById('headerUser').textContent = 'Hello, ' + user;
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    // --- Navigation ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
+      });
+    }
+
+    // --- Basic Calculator ---
+    let basicDisplay = '0';
+    let basicEquation = '';
+    const basicKeys = ['C', '(', ')', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '='];
+    const basicKeypadEl = document.getElementById('basicKeypad');
+    basicKeys.forEach(btn => {
+      const b = document.createElement('button');
+      b.textContent = btn;
+      b.className = 'key';
+      if (['÷', '×', '-', '+'].includes(btn)) b.classList.add('op');
+      if (btn === 'C') b.classList.add('clear');
+      if (btn === '=') b.classList.add('eq');
+      b.onclick = () => handleBasicPress(btn);
+      basicKeypadEl.appendChild(b);
+    });
+
+    function handleBasicPress(val) {
+      if (val === 'C') {
+        basicDisplay = '0';
+        basicEquation = '';
+      } else if (val === '=') {
+        try {
+          const sanitized = (basicEquation || basicDisplay).replace(/×/g, '*').replace(/÷/g, '/');
+          const res = eval(sanitized);
+          basicEquation = basicEquation + ' = ' + res;
+          basicDisplay = String(res);
+        } catch (e) {
+          basicDisplay = 'Error';
+        }
+      } else {
+        if (basicDisplay === '0' && !['+', '-', '×', '÷', '.'].includes(val)) {
+          basicDisplay = val;
+          basicEquation = val;
+        } else {
+          basicDisplay += val;
+          basicEquation += val;
+        }
+      }
+      document.getElementById('basicEq').textContent = basicEquation;
+      document.getElementById('basicDisp').textContent = basicDisplay;
+    }
+
+    // --- Scientific Calculator ---
+    let sciDisplay = '0';
+    let sciAngleMode = 'DEG';
+    const sciKeys = ['sin', 'cos', 'tan', 'log', 'ln', '√', 'π', 'e', '(', ')', '^', 'C', '7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '-', '0', '.', '=', '+'];
+    const sciKeypadEl = document.getElementById('sciKeypad');
+    sciKeys.forEach(btn => {
+      const b = document.createElement('button');
+      b.textContent = btn;
+      b.className = 'sci-key';
+      b.onclick = () => {
+        if (['sin', 'cos', 'tan', 'log', 'ln', '√'].includes(btn)) {
+          sciDisplay = sciDisplay === '0' ? btn + '(' : sciDisplay + btn + '(';
+        } else if (btn === 'C') {
+          sciDisplay = '0';
+        } else if (btn === '=') {
+          try {
+            let expr = sciDisplay
+              .replace(/×/g, '*')
+              .replace(/÷/g, '/')
+              .replace(/\^/g, '**')
+              .replace(/π/g, Math.PI)
+              .replace(/e/g, Math.E);
+            expr = expr.replace(/sin\(/g, sciAngleMode === 'DEG' ? 'Math.sin(Math.PI/180*' : 'Math.sin(');
+            expr = expr.replace(/cos\(/g, sciAngleMode === 'DEG' ? 'Math.cos(Math.PI/180*' : 'Math.cos(');
+            expr = expr.replace(/tan\(/g, sciAngleMode === 'DEG' ? 'Math.tan(Math.PI/180*' : 'Math.tan(');
+            expr = expr.replace(/log\(/g, 'Math.log10(');
+            expr = expr.replace(/ln\(/g, 'Math.log(');
+            expr = expr.replace(/√\(/g, 'Math.sqrt(');
+            sciDisplay = String(eval(expr));
+          } catch (e) {
+            sciDisplay = 'Error';
+          }
+        } else {
+          if (sciDisplay === '0' && !['+', '-', '×', '÷', '.', '('].includes(btn)) {
+            sciDisplay = btn;
+          } else {
+            sciDisplay += btn;
+          }
+        }
+        document.getElementById('sciDisp').textContent = sciDisplay;
+      };
+      sciKeypadEl.appendChild(b);
+    });
+
+    function setAngleMode(mode) {
+      sciAngleMode = mode;
+      document.getElementById('degBtn').classList.toggle('active', mode === 'DEG');
+      document.getElementById('radBtn').classList.toggle('active', mode === 'RAD');
+    }
+
+    // --- Interest Calculator ---
+    let intType = 'simple';
+    function setIntType(type) {
+      intType = type;
+      document.querySelectorAll('[data-itype]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-itype') === type);
+      });
+      document.getElementById('intPrincipalLabel').textContent =
+        type === 'sip' ? 'Monthly Investment (₹)' : 'Principal Amount (₹)';
+    }
+
+    function calculateInterest() {
+      const p = parseFloat(document.getElementById('intPrincipal').value) || 0;
+      const r = parseFloat(document.getElementById('intRate').value) || 0;
+      const t = parseFloat(document.getElementById('intTime').value) || 0;
+      const card = document.getElementById('intResult');
+      card.style.display = 'block';
+      if (intType === 'simple') {
+        const interest = (p * r * t) / 100;
+        const total = p + interest;
+        card.innerHTML = `<div class="result-title">Simple Interest Breakdown</div>
+          <div class="result-txt">Interest Earned: ₹ ${interest.toFixed(2)}</div>
+          <div class="result-hl">Total Amount: ₹ ${total.toFixed(2)}</div>`;
+      } else if (intType === 'compound') {
+        const total = p * Math.pow(1 + r / 100, t);
+        const interest = total - p;
+        card.innerHTML = `<div class="result-title">Compound Interest (Annual) Breakdown</div>
+          <div class="result-txt">Interest Earned: ₹ ${interest.toFixed(2)}</div>
+          <div class="result-hl">Total Amount: ₹ ${total.toFixed(2)}</div>`;
+      } else {
+        const monthlyRate = r / 12 / 100;
+        const months = t * 12;
+        const invested = p * months;
+        const total = monthlyRate === 0 ? invested : p * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+        const returns = total - invested;
+        card.innerHTML = `<div class="result-title">SIP Investment Breakdown</div>
+          <div class="result-txt">Invested Amount: ₹ ${invested.toFixed(2)}</div>
+          <div class="result-txt">Est. Returns: ₹ ${returns.toFixed(2)}</div>
+          <div class="result-hl">Total Value: ₹ ${total.toFixed(2)}</div>`;
+      }
+    }
+
+    // --- Loan Calculator ---
+    function calculateLoan() {
+      const principal = parseFloat(document.getElementById('loanAmount').value) || 0;
+      const annualRate = parseFloat(document.getElementById('loanRate').value) || 0;
+      const years = parseFloat(document.getElementById('loanTenure').value) || 0;
+      const monthlyRate = annualRate / 12 / 100;
+      const months = years * 12;
+      const card = document.getElementById('loanResult');
+      card.style.display = 'block';
+      if (months <= 0) {
+        card.innerHTML = `<div class="result-hl">Enter valid tenure</div>`;
+        return;
+      }
+      if (monthlyRate === 0) {
+        const emi = principal / months;
+        card.innerHTML = `<div class="result-title">Loan Amortization Summary</div>
+          <div class="result-hl">Monthly EMI: ₹ ${emi.toFixed(2)}</div>
+          <div class="result-txt">Total Interest Payable: ₹ 0.00</div>
+          <div class="result-txt">Total Payment (Principal + Interest): ₹ ${principal.toFixed(2)}</div>`;
+        return;
+      }
+      const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+      const totalPayment = emi * months;
+      const totalInterest = totalPayment - principal;
+      card.innerHTML = `<div class="result-title">Loan Amortization Summary</div>
+        <div class="result-hl">Monthly EMI: ₹ ${emi.toFixed(2)}</div>
+        <div class="result-txt">Total Interest Payable: ₹ ${totalInterest.toFixed(2)}</div>
+        <div class="result-txt">Total Payment (Principal + Interest): ₹ ${totalPayment.toFixed(2)}</div>`;
+    }
+
+    // --- Land Converter ---
+    const conversionRates = {
+      sqft: 1, sqm: 10.7639, sqyd: 9, acres: 43560,
+      hectares: 107639, bigha: 27225, guntha: 1089, kanal: 5445
+    };
+    let landFromUnit = 'sqft';
+    let landToUnit = 'acres';
+
+    function renderLandChips() {
+      const fromEl = document.getElementById('landFromRow');
+      const toEl = document.getElementById('landToRow');
+      fromEl.innerHTML = '';
+      toEl.innerHTML = '';
+      Object.keys(conversionRates).forEach(u => {
+        const b1 = document.createElement('button');
+        b1.textContent = u;
+        b1.className = 'unit-chip' + (landFromUnit === u ? ' active' : '');
+        b1.onclick = () => { landFromUnit = u; renderLandChips(); };
+        fromEl.appendChild(b1);
+
+        const b2 = document.createElement('button');
+        b2.textContent = u;
+        b2.className = 'unit-chip' + (landToUnit === u ? ' active' : '');
+        b2.onclick = () => { landToUnit = u; renderLandChips(); };
+        toEl.appendChild(b2);
+      });
+    }
+    renderLandChips();
+
+    function calculateLand() {
+      const val = parseFloat(document.getElementById('landValue').value) || 0;
+      const valInSqFt = val * (conversionRates[landFromUnit] || 1);
+      const converted = valInSqFt / (conversionRates[landToUnit] || 1);
+      const card = document.getElementById('landResult');
+      card.style.display = 'block';
+      card.innerHTML = `<div class="result-title">Conversion Result</div>
+        <div class="result-hl">${val} ${landFromUnit} = ${converted.toFixed(4)} ${landToUnit}</div>
+        <div class="divider"></div>
+        <div class="result-txt">Square Feet: ${valInSqFt.toFixed(2)} sq.ft</div>
+        <div class="result-txt">Square Meters: ${(valInSqFt / conversionRates.sqm).toFixed(2)} sq.m</div>
+        <div class="result-txt">Acres: ${(valInSqFt / conversionRates.acres).toFixed(4)} acres</div>
+        <div class="result-txt">Hectares: ${(valInSqFt / conversionRates.hectares).toFixed(4)} hectares</div>`;
+    }
+
+    // --- Class 1-10 Math Formulas ---
+    const mathFormulas = [
+      { id: 'rect', title: 'Rectangle Area & Perimeter', cls: 'Class 3-6', inputs: ['Length', 'Breadth'], formula: 'Area = L × B, Perimeter = 2(L + B)' },
+      { id: 'circle', title: 'Circle Area & Circumference', cls: 'Class 5-8', inputs: ['Radius'], formula: 'Area = πr², Circumference = 2πr' },
+      { id: 'triangle', title: 'Triangle Area (Base & Height)', cls: 'Class 4-7', inputs: ['Base', 'Height'], formula: 'Area = ½ × Base × Height' },
+      { id: 'pythagoras', title: 'Pythagoras Theorem (Hypotenuse)', cls: 'Class 7-10', inputs: ['Perpendicular (a)', 'Base (b)'], formula: 'Hypotenuse (c) = √(a² + b²)' },
+      { id: 'quadratic', title: 'Quadratic Equation Roots (ax² + bx + c = 0)', cls: 'Class 10', inputs: ['a', 'b', 'c'], formula: 'Roots = (-b ± √(b² - 4ac)) / 2a' },
+      { id: 'percentage', title: 'Percentage Calculator', cls: 'Class 5-8', inputs: ['Part Value', 'Total Value'], formula: '(Part / Total) × 100' },
+      { id: 'speed', title: 'Speed, Distance, Time', cls: 'Class 6-8', inputs: ['Distance', 'Time'], formula: 'Speed = Distance / Time' },
+      { id: 'arithmetic_prog', title: 'AP - nth Term (a + (n-1)d)', cls: 'Class 10', inputs: ['First Term (a)', 'Common Diff (d)', 'n (term no.)'], formula: 'Term = a + (n - 1)d' }
+    ];
+
+    const formulasEl = document.getElementById('formulasList');
+    mathFormulas.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'formula-card';
+      let inputsHtml = item.inputs.map((inp, idx) =>
+        `<input class="input-sm" type="number" id="f_${item.id}_${idx}" placeholder="${inp}" />`
+      ).join('');
+      card.innerHTML = `
+        <div class="formula-head">
+          <div class="formula-title">${item.title}</div>
+          <div class="formula-badge">${item.cls}</div>
+        </div>
+        <div class="formula-eq">${item.formula}</div>
+        ${inputsHtml}
+        <button class="calc-btn-sm" onclick="calculateFormula('${item.id}')">Calculate</button>
+      `;
+      formulasEl.appendChild(card);
+    });
+
+    function calculateFormula(id) {
+      const getVal = (idx, def = 0) => {
+        const el = document.getElementById(`f_${id}_${idx}`);
+        const v = parseFloat(el ? el.value : '');
+        return isNaN(v) ? def : v;
+      };
+      let res = '';
+      if (id === 'rect') {
+        const l = getVal(0), b = getVal(1);
+        res = `Area = ${l * b} sq units, Perimeter = ${2 * (l + b)} units`;
+      } else if (id === 'circle') {
+        const r = getVal(0);
+        res = `Area = ${(Math.PI * r * r).toFixed(2)}, Circumference = ${(2 * Math.PI * r).toFixed(2)}`;
+      } else if (id === 'triangle') {
+        const base = getVal(0), h = getVal(1);
+        res = `Area = ${(0.5 * base * h).toFixed(2)} sq units`;
+      } else if (id === 'pythagoras') {
+        const a = getVal(0), b = getVal(1);
+        res = `Hypotenuse (c) = ${Math.sqrt(a * a + b * b).toFixed(2)}`;
+      } else if (id === 'quadratic') {
+        const a = getVal(0, 1), b = getVal(1), c = getVal(2);
+        const d = b * b - 4 * a * c;
+        if (d >= 0) {
+          const r1 = (-b + Math.sqrt(d)) / (2 * a);
+          const r2 = (-b - Math.sqrt(d)) / (2 * a);
+          res = `Root 1 = ${r1.toFixed(2)}, Root 2 = ${r2.toFixed(2)}`;
+        } else {
+          res = 'Complex Roots (Discriminant < 0)';
+        }
+      } else if (id === 'percentage') {
+        const part = getVal(0), total = getVal(1, 1);
+        res = `${((part / total) * 100).toFixed(2)}%`;
+      } else if (id === 'speed') {
+        const dist = getVal(0), time = getVal(1, 1);
+        res = `Speed = ${(dist / time).toFixed(2)} units/time`;
+      } else if (id === 'arithmetic_prog') {
+        const a = getVal(0), d = getVal(1), n = getVal(2, 1);
+        res = `nth Term = ${a + (n - 1) * d}`;
+      }
+      const card = document.getElementById('formulaResult');
+      card.style.display = 'block';
+      card.innerHTML = `<div class="result-title">Formula Calculation Result</div><div class="result-hl">${res}</div>`;
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>
